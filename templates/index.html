@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Cambiamos tipografía y esquema de colores a un estilo urbano/ecológico -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 EcoDelivery - Entrega Sostenible</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Orbitron', sans-serif;
+            /* Fondo urbano más claro (concreto iluminado) */
+            background: linear-gradient(180deg, #5d6063 0%, #4a4d50 55%, #343637 100%);
+            /* Eliminamos estética espacial y adoptamos un fondo tipo ciudad nocturna sobria */
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Sustituimos estrellas por un velo urbano sutil */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            /* Ajuste de velo para que no oscurezca demasiado el nuevo fondo */
+            background:
+              linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 40%),
+              repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 5px, rgba(255,255,255,0) 5px 10px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Quitamos animación de parpadeo de estrellas */
+        @keyframes twinkle { from {opacity:.25;} to {opacity:.35;} }
+
+        /* Container con glow verde suave */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(40, 41, 42, 0.92);
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 0 30px rgba(52,199,89,0.18);
+            border: 2px solid rgba(70,70,70,0.4);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d2e30 0%, #232425 100%);
+            color: #34c759;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #34c759;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🏙️';
+            position: absolute;
+            right: 50px;
+            top: 20px;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 14px rgba(52,199,89,0.7), 0 0 28px rgba(52,199,89,0.35);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .header .taxi-icon {
+            font-size: 3em;
+            animation: drive 4s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes drive {
+            0% { transform: translateX(-20px); }
+            50% { transform: translateX(20px); }
+            100% { transform: translateX(-20px); }
+        }
+
+        .header p {
+            color: #9adfb5;
+            text-shadow: 0 0 8px rgba(52,199,89,0.55);
+        }
+
+        .content {
+            /* Layout vertical: primero mundo, luego paneles */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .canvas-container {
+            text-align: center;
+        }
+
+        #gridCanvas {
+            border: 3px solid #505254;
+            border-radius: 15px;
+            box-shadow: 0 0 32px rgba(0,0,0,0.6), inset 0 0 18px rgba(0,0,0,0.6);
+            cursor: crosshair;
+            background: #2b2c2e; /* Asfalto */
+        }
+
+        .controls { /* Ahora va debajo del canvas */
+            margin-top: 0;
+            width: 100%;
+            background: linear-gradient(165deg,#2e2f31 0%, #242526 100%);
+            border: 2px solid rgba(90,90,90,0.35);
+            box-shadow: 0 0 14px rgba(0,0,0,0.4);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .control-section { /* Asegura que las secciones llenen su celda */
+            height: 100%;
+            background: rgba(55,56,58,0.45);
+            border: 1px solid rgba(100,100,100,0.4);
+        }
+
+        .control-section h3 {
+            color: #34c759;
+            text-shadow: 0 0 10px rgba(52,199,89,0.4);
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #9adfb5;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-group input, .control-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #505254;
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(38,39,40,0.85);
+            color: #dfe8e2;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .control-group input:focus, .control-group select:focus {
+            border-color: #34c759;
+            box-shadow: 0 0 10px rgba(52,199,89,0.5);
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg,#34c759 0%, #27984d 100%);
+            color: #102418;
+            box-shadow: 0 0 16px rgba(52,199,89,0.5);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 26px rgba(52,199,89,0.75);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg,#5ff08e 0%, #34c759 100%);
+            color:#10301b;
+            box-shadow:0 0 16px rgba(95,240,142,0.45);
+        }        
+        .btn-success:hover {
+            box-shadow:0 6px 26px rgba(95,240,142,0.7);
+        }
+
+        .btn-secondary {
+            border-color:#5a5c5e;
+            color:#dfe8e2;
+            background:linear-gradient(135deg,#3a3b3d,#2d2e30);
+        }
+
+        .btn-secondary:hover {
+            background:linear-gradient(135deg,#454647,#313233);
+        }
+
+        .stats {
+            border:2px solid rgba(52,199,89,0.3);
+            box-shadow:0 0 18px rgba(0,0,0,0.45);
+            background:linear-gradient(180deg,#2d2e30 0%, #222324 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .stats h3 {
+            color:#5ff08e;
+            text-shadow:0 0 8px rgba(95,240,142,0.6);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: #5ff08e;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            color: #34c759;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-shadow: 0 0 8px rgba(52,199,89,0.55);
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #505254;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .legend-item span {
+            color: #00FFFF;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            padding: 10px;
+            border: 2px solid #5a5c5e;
+            background: rgba(45,46,48,0.85);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #dfe8e2;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 0.85em;
+        }
+
+        .mode-btn:hover {
+            background: rgba(52,199,89,0.15);
+            box-shadow: 0 0 14px rgba(52,199,89,0.55);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg,#34c759 0%, #248a42 100%);
+            color:#f5fff9;
+            box-shadow:0 0 18px rgba(52,199,89,0.7);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border: 2px solid;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background:rgba(52,199,89,0.15);
+            color:#5ff08e;
+            border-color:#34c759;
+            box-shadow:0 0 14px rgba(52,199,89,0.4);
+        }
+
+        .message.error {
+            background:rgba(180,60,40,0.2);
+            color: #FF4500;
+            border-color: #FF4500;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.3);
+        }
+
+        .message.info {
+            background:rgba(160,160,160,0.15);
+            color:#dfe8e2;
+            border-color:#5a5c5e;
+            box-shadow:0 0 14px rgba(95,240,142,0.35);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 215, 0, 0.3);
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #FFD700;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #FFD700;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        #densityValue {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .city-lights {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(180deg, transparent 0%, rgba(120,120,120,0.15) 100%);
+            pointer-events: none;
+        }
+
+        .rubric-box {
+            margin-top: 20px;
+            background: linear-gradient(135deg,#2d2e30,#232425);
+            border: 2px solid rgba(90,90,90,0.35);
+            border-radius: 12px;
+            padding: 15px;
+            color: #e3f8ea;
+            font-size: 0.8rem;
+            box-shadow: 0 0 18px rgba(52,199,89,0.15);
+        }        
+
+        .rubric-box h3 {
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+            color: #5ff08e;
+            letter-spacing: 1px;
+        }        
+
+        .rubric-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }        
+
+        .rubric-box li {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }        
+
+        .rubric-check {
+            color: #34c759;
+            font-weight: bold;
+        }        
+
+        .criteria-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 10px;
+        }        
+
+        .criteria-item {
+            background: #25323a;
+            padding: 6px 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(52,199,89,0.25);
+        }        
+
+        .criteria-item span {
+            font-size: 0.7rem;
+        }        
+
+        .criteria-item .ok {
+            color: #34c759;
+        }        
+
+        .criteria-item .fail {
+            color: #ff3b30;
+        }        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="taxi-icon">🌿🛵</div>
+            <h1>EcoDelivery AI</h1>
+            <p>Sistema Inteligente de Entrega Sostenible</p>
+        </div>
+
+        <div class="content">
+            <div class="canvas-container">
+                <div id="messageBox"></div>
+                <canvas id="gridCanvas"></canvas>
+                <div class="stats">
+                    <h3>📊 Estadísticas de la Entrega</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">💰 Costo Total:</span>
+                        <span class="stat-value" id="statCost">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📏 Distancia (bloques):</span>
+                        <span class="stat-value" id="statLength">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔍 Celdas Analizadas:</span>
+                        <span class="stat-value" id="statNodes">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">⏱️ Tiempo de Cálculo:</span>
+                        <span class="stat-value" id="statTime">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="control-grid">
+                    <!-- Configuración -->
+                    <div class="control-section">
+                        <h3>⚙️ Configuración</h3>
+                        <div class="control-group">
+                            <label>Tamaño de Ciudad (N×N)</label>
+                            <input type="number" id="gridSize" value="20" min="5" max="50">
+                            <button class="btn btn-secondary" onclick="createGrid()"><span>🌆 Generar Ciudad</span></button>
+                        </div>
+                    </div>
+                    <!-- Modo de edición -->
+                    <div class="control-section">
+                        <h3>🎯 Modo de Edición</h3>
+                        <div class="mode-selector">
+                            <button class="mode-btn active" onclick="setMode('start')">🌿 EcoDelivery</button>
+                            <button class="mode-btn" onclick="setMode('goal')">📍 Entrega</button>
+                            <button class="mode-btn" onclick="setMode('obstacle')">🚧 Bloqueo</button>
+                            <button class="mode-btn" onclick="setMode('erase')">🗑️ Borrar</button>
+                        </div>
+                    </div>
+                    <!-- Obstáculos -->
+                    <div class="control-section">
+                        <h3>🧱 Obstáculos</h3>
+                        <div class="control-group">
+                            <label>Densidad de Obstáculos (%)</label>
+                            <input type="range" id="density" min="0" max="40" value="20" oninput="document.getElementById('densityValue').textContent = this.value + '%'">
+                            <div style="text-align:center; margin-top:8px;"><span id="densityValue">20%</span></div>
+                            <button class="btn btn-secondary" onclick="generateRandomObstacles()"><span>🧱 Generar Obstáculos</span></button>
+                        </div>
+                    </div>
+                    <!-- Animación -->
+                    <div class="control-section">
+                        <h3>🎬 Animación</h3>
+                        <div class="control-group">
+                            <label>Velocidad</label>
+                            <select id="animationSpeed">
+                                <option value="1">⚡ Turbo</option>
+                                <option value="10">🚀 Rápida</option>
+                                <option value="30" selected>🚗 Normal</option>
+                                <option value="50">🚶 Lenta</option>
+                                <option value="100">🐌 Muy Lenta</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <!-- Botones de acción -->
+                <button class="btn btn-success" onclick="findPath()"><span>🗺️ Calcular Ruta</span></button>
+                <button class="btn btn-primary" onclick="clearPath()"><span>🧹 Limpiar Ruta</span></button>
+                <button class="btn btn-danger" onclick="clearAll()"><span>❌ Reset Ciudad</span></button>
+                <!-- Leyenda conservada -->
+                <div class="control-section">
+                    <h3>🎨 Leyenda</h3>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #34c759; box-shadow: 0 0 15px #34c759;"></div>
+                            <span>EcoDelivery</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #FF1493; box-shadow: 0 0 15px #FF1493;"></div>
+                            <span>Destino</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #333;"></div>
+                            <span>Bloqueado</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #00FF00; box-shadow: 0 0 15px #00FF00;"></div>
+                            <span>Ruta</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #4169E1; box-shadow: 0 0 10px #4169E1;"></div>
+                            <span>Explorando</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #1a1f3a;"></div>
+                            <span>Calle</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="city-lights"></div>
+
+        <div class="rubric-box">
+            <h3>✔️ Criterios A* Cumplidos</h3>
+            <ul>
+                <li><span class="rubric-check">•</span> Mundo cuadriculado dinámico N×N</li>
+                <li><span class="rubric-check">•</span> Algoritmo A* aplicado a caso real (EcoDelivery)</li>
+                <li><span class="rubric-check">•</span> Heurística Manhattan (costes 10/14, sin cortar esquinas)</li>
+                <li><span class="rubric-check">•</span> Obstáculos dinámicos / aleatorios configurables</li>
+                <li><span class="rubric-check">•</span> Exploración y selección de ruta óptima</li>
+                <li><span class="rubric-check">•</span> Visualización interactiva del grid y proceso</li>
+            </ul>
+            <div class="criteria-status" id="criteriaStatus"><!-- Se llenará dinámicamente --></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gridCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let gridSize = 20;
+        let cellSize = 30;
+        let grid = [];
+        let start = null;
+        let goal = null;
+        let currentMode = 'start';
+        let isDrawing = false;
+
+        // Colores temáticos de ciudad nocturna
+        const COLORS = {
+            empty: '#25323a',
+            obstacle: '#3a444a',
+            start: '#34c759',
+            goal: '#FF1493',
+            path: '#5ff08e',
+            explored: '#2f6ea8',
+            visited: '#2a3942',
+            gridLine: 'rgba(52,199,89,0.15)'
+        };
+
+        function createGrid() {
+            gridSize = parseInt(document.getElementById('gridSize').value);
+            cellSize = Math.min(30, Math.floor(600 / gridSize));
+            
+            canvas.width = gridSize * cellSize;
+            canvas.height = gridSize * cellSize;
+            
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
+            start = null;
+            goal = null;
+            
+            drawGrid();
+            clearStats();
+            showMessage('🌍 Mapa generado. Coloca el EcoDelivery de inicio.', 'info');
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar calles con efecto nocturno
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    let color = COLORS.empty;
+                    
+                    if (grid[y][x] === 1) {
+                        color = COLORS.obstacle;
+                    } else if (grid[y][x] === 2) {
+                        color = COLORS.explored;
+                    } else if (grid[y][x] === 3) {
+                        color = COLORS.visited;
+                    } else if (grid[y][x] === 4) {
+                        color = COLORS.path;
+                    }
+                    
+                    // Dibujar celda
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    
+                    // Efecto de brillo en la ruta
+                    if (grid[y][x] === 4) {
+                        const gradient = ctx.createRadialGradient(
+                            x * cellSize + cellSize/2, y * cellSize + cellSize/2, 0,
+                            x * cellSize + cellSize/2, y * cellSize + cellSize/2, cellSize/2
+                        );
+                        gradient.addColorStop(0, 'rgba(0, 255, 0, 0.8)');
+                        gradient.addColorStop(1, 'rgba(0, 255, 0, 0.2)');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                    
+                    // Líneas de la cuadrícula
+                    ctx.strokeStyle = COLORS.gridLine;
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                }
+            }
+            
+            // Dibujar taxi con efecto de neón
+            if (start) {
+                drawTaxi(start[0], start[1]);
+            }
+            
+            // Dibujar destino con efecto de neón
+            if (goal) {
+                drawDestination(goal[0], goal[1]);
+            }
+        }
+
+        function drawTaxi(x, y) {
+            const centerX = x * cellSize + cellSize / 2;
+            const centerY = y * cellSize + cellSize / 2;
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, cellSize);
+            gradient.addColorStop(0, 'rgba(52,199,89,0.85)');
+            gradient.addColorStop(1, 'rgba(52,199,89,0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            ctx.font = `${cellSize * 0.7}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#e9fff0';
+            ctx.fillText('🛵', centerX, centerY); // Cambiamos a scooter de reparto urbano
+        }
+
+        function drawDestination(x, y) {
+            const centerX = x * cellSize + cellSize / 2;
+            const centerY = y * cellSize + cellSize / 2;
+            
+            // Halo rosa
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, cellSize);
+            gradient.addColorStop(0, 'rgba(255, 20, 147, 0.8)');
+            gradient.addColorStop(1, 'rgba(255, 20, 147, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            
+            // Paquete de entrega
+            ctx.font = `${cellSize * 0.7}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#FF1493';
+            ctx.fillText('📦', centerX, centerY);
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            handleCanvasClick(e);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDrawing && (currentMode === 'obstacle' || currentMode === 'erase')) {
+                handleCanvasClick(e);
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) / cellSize);
+            const y = Math.floor((e.clientY - rect.top) / cellSize);
+            
+            if (x < 0 || x >= gridSize || y < 0 || y >= gridSize) return;
+            
+            if (currentMode === 'start') {
+                start = [x, y];
+                if (grid[y][x] === 1) grid[y][x] = 0;
+            } else if (currentMode === 'goal') {
+                goal = [x, y];
+                if (grid[y][x] === 1) grid[y][x] = 0;
+            } else if (currentMode === 'obstacle') {
+                if (!start || start[0] !== x || start[1] !== y) {
+                    if (!goal || goal[0] !== x || goal[1] !== y) {
+                        grid[y][x] = 1;
+                    }
+                }
+            } else if (currentMode === 'erase') {
+                if (grid[y][x] === 1) grid[y][x] = 0;
+                if (start && start[0] === x && start[1] === y) start = null;
+                if (goal && goal[0] === x && goal[1] === y) goal = null;
+            }
+            
+            drawGrid();
+        }
+
+        function generateRandomObstacles() {
+            const density = parseInt(document.getElementById('density').value);
+            
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (Math.random() * 100 < density) {
+                        if (!start || start[0] !== x || start[1] !== y) {
+                            if (!goal || goal[0] !== x || goal[1] !== y) {
+                                grid[y][x] = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            drawGrid();
+            showMessage('🧱 Obstáculos generados en el mapa.', 'info');
+        }
+
+        async function findPath() {
+            scrollToCanvas();
+            if (!start) {
+                showMessage('⚠️ Por favor, coloca el punto de inicio del EcoDelivery.', 'error');
+                return;
+            }
+            
+            if (!goal) {
+                showMessage('⚠️ Por favor, marca el punto de entrega.', 'error');
+                return;
+            }
+            
+            clearPath();
+            
+            showMessage('🔍 Calculando mejor ruta nocturna...', 'info');
+            
+            const response = await fetch('/solve', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    grid: grid.map(row => row.map(cell => cell === 1 ? 1 : 0)),
+                    start: start,
+                    goal: goal
+                })
+            });
+            
+            const result = await response.json();
+            updateCriteria(result.criteria);
+            
+            if (result.success) {
+                await animateSearch(result.exploration, result.path);
+                updateStats(result.stats);
+                showMessage('✅ ¡Ruta óptima encontrada! EcoDelivery en camino.', 'success');
+            } else {
+                if (result.exploration && result.exploration.length > 0) {
+                    await animateSearch(result.exploration, []);
+                }
+                showMessage('❌ ' + (result.message || 'Destino inaccesible. Obstáculos bloquean el paso.'), 'error');
+                if (result.stats) {
+                    updateStats(result.stats);
+                }
+            }
+        }
+
+        async function animateSearch(exploration, path) {
+            const speed = parseInt(document.getElementById('animationSpeed').value);
+            
+            // Animar exploración con efecto de búsqueda
+            for (let i = 0; i < exploration.length; i++) {
+                const [x, y] = exploration[i];
+                if (grid[y][x] !== 1 && (!start || x !== start[0] || y !== start[1]) && 
+                    (!goal || x !== goal[0] || y !== goal[1])) {
+                    grid[y][x] = 2;
+                    drawGrid();
+                    
+                    // Efecto de pulso en la exploración
+                    const centerX = x * cellSize + cellSize / 2;
+                    const centerY = y * cellSize + cellSize / 2;
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, cellSize / 3, 0, 2 * Math.PI);
+                    ctx.strokeStyle = '#00FFFF';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    await new Promise(resolve => setTimeout(resolve, speed));
+                }
+            }
+            
+            // Animar ruta óptima con efecto de trayectoria
+            for (let i = 0; i < path.length; i++) {
+                const [x, y] = path[i];
+                if ((!start || x !== start[0] || y !== start[1]) && 
+                    (!goal || x !== goal[0] || y !== goal[1])) {
+                    grid[y][x] = 4;
+                    drawGrid();
+                    
+                    // Efecto de brillo intenso en la ruta
+                    const centerX = x * cellSize + cellSize / 2;
+                    const centerY = y * cellSize + cellSize / 2;
+                    const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, cellSize);
+                    gradient.addColorStop(0, 'rgba(0, 255, 0, 1)');
+                    gradient.addColorStop(0.5, 'rgba(0, 255, 0, 0.5)');
+                    gradient.addColorStop(1, 'rgba(0, 255, 0, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    
+                    await new Promise(resolve => setTimeout(resolve, speed * 2));
+                }
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('statCost').textContent = stats.total_cost ? stats.total_cost : '-';
+            document.getElementById('statLength').textContent = stats.path_length ? stats.path_length : '-';
+            document.getElementById('statNodes').textContent = stats.nodes_expanded ? stats.nodes_expanded : '-';
+            document.getElementById('statTime').textContent = stats.time_ms ? stats.time_ms + ' ms' : '-';
+        }
+
+        function clearStats() {
+            document.getElementById('statCost').textContent = '-';
+            document.getElementById('statLength').textContent = '-';
+            document.getElementById('statNodes').textContent = '-';
+            document.getElementById('statTime').textContent = '-';
+        }
+
+        function clearPath() {
+            scrollToCanvas();
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    if (grid[y][x] === 2 || grid[y][x] === 3 || grid[y][x] === 4) {
+                        grid[y][x] = 0;
+                    }
+                }
+            }
+            drawGrid();
+        }
+
+        function clearAll() {
+            scrollToCanvas();
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
+            start = null;
+            goal = null;
+            drawGrid();
+            clearStats();
+            showMessage('🌿 Mapa reiniciado. Listo para nueva entrega.', 'info');
+        }
+
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageBox.innerHTML = '';
+            }, 5000);
+        }
+
+        function updateCriteria(criteria){
+            if(!criteria) return;
+            const box = document.getElementById('criteriaStatus');
+            box.innerHTML = '';
+            Object.entries(criteria).forEach(([k,v])=>{
+                const div=document.createElement('div');
+                div.className='criteria-item';
+                div.innerHTML = `<span>${k}</span><span class="${v? 'ok':'fail'}">${v? 'OK':'NO'}</span>`;
+                box.appendChild(div);
+            });
+        }
+
+        function scrollToCanvas(){
+            const c = document.getElementById('gridCanvas');
+            if(c){
+                c.scrollIntoView({behavior:'smooth', block:'center'});
+            }
+        }
+
+        // Inicializar la ciudad
+        createGrid();
+        
+        // Animación de fondo adicional
+        setInterval(() => {
+            if (!start && !goal && grid.every(row => row.every(cell => cell === 0))) {
+                // Efecto de pulso en canvas vacío
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = 'rgba(255, 215, 0, 0.1)';
+                drawGrid();
+                ctx.shadowBlur = 0;
+            }
+        }, 2000);
+
+        // Actualizamos colores del agente para tema urbano/ecológico
+        document.addEventListener('DOMContentLoaded', () => {
+            const legendItems = document.querySelectorAll('.legend .legend-item span');
+            legendItems.forEach(el => { if (el.textContent.trim() === 'EcoDelivery') el.previousElementSibling.style.background = '#34c759'; });
+        });
+    </script>
+</body>
+</html>
